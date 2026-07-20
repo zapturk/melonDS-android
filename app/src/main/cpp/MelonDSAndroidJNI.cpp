@@ -283,10 +283,20 @@ Java_me_magnum_melonds_MelonEmulator_presentFrame(JNIEnv* env, jobject thiz, jlo
 
     if (presentationFrame != nullptr)
     {
-        eglWaitSyncKHR(currentDisplay, presentationFrame->renderFence, 0);
+        if (presentationFrame->renderFence)
+            eglWaitSyncKHR(currentDisplay, presentationFrame->renderFence, 0);
+
         env->CallVoidMethod(renderFrameCallback, renderFrameMethodId, true, (jint) presentationFrame->frameTexture);
-        EGLSyncKHR presentFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
-        presentationFrame->presentFence = presentFence;
+
+        if (presentationFrame->renderFence)
+        {
+            EGLSyncKHR presentFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
+            presentationFrame->presentFence = presentFence;
+        }
+        else
+        {
+            presentationFrame->presentFence = 0;
+        }
     }
     else
     {
@@ -656,7 +666,7 @@ void* emulate(void*)
             if (frameLimitError > frameTimeStep)
                 frameLimitError = frameTimeStep;
 
-            if (round(frameLimitError) > 0.0)
+            if (frameLimitError >= 1.5)
             {
                 timespec sleepTime = {
                     .tv_sec = 0,

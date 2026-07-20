@@ -308,18 +308,24 @@ u32 MelonInstance::runFrame()
 
     Frame* renderFrame = frameQueue.getRenderFrame();
 
+    bool isRendererAccelerated = nds->GPU.GetRenderer3D().Accelerated;
+
     EGLDisplay currentDisplay = eglGetCurrentDisplay();
     // Delete old render fence
     if (renderFrame->renderFence)
     {
-        eglDestroySyncKHR(currentDisplay, renderFrame->renderFence);
+        if (isRendererAccelerated)
+            eglDestroySyncKHR(currentDisplay, renderFrame->renderFence);
         renderFrame->renderFence = 0;
     }
 
     // Ensure presentation is finished
     if (renderFrame->presentFence)
     {
-        eglWaitSyncKHR(currentDisplay, renderFrame->presentFence, 0);
+        if (isRendererAccelerated)
+            eglWaitSyncKHR(currentDisplay, renderFrame->presentFence, 0);
+        else
+            renderFrame->presentFence = 0;
     }
 
     // Validate frame after ensuring that the frame has finished presenting
@@ -337,7 +343,6 @@ u32 MelonInstance::runFrame()
         while (nds->GPU.GetRenderer3D().NeedsShaderCompile());
     }
 
-    bool isRendererAccelerated = nds->GPU.GetRenderer3D().Accelerated;
     if (isRendererAccelerated)
     {
         int backBuffer = nds->GPU.FrontBuffer ? 0 : 1;
@@ -366,7 +371,11 @@ u32 MelonInstance::runFrame()
     bool isSleeping = nds->CPUStop & CPUStop_Sleep;
     if (!isSleeping) [[likely]]
     {
-        renderFrame->renderFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
+        if (isRendererAccelerated)
+            renderFrame->renderFence = eglCreateSyncKHR(currentDisplay, EGL_SYNC_FENCE_KHR, nullptr);
+        else
+            renderFrame->renderFence = 0;
+
         glFlush();
         frameQueue.pushRenderedFrame(renderFrame);
     }
