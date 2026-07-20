@@ -432,7 +432,7 @@ std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const Emulato
 {
 #ifdef JIT_ENABLED
     JITArgs _jitArgs {
-        .MaxBlockSize = 16,
+        .MaxBlockSize = 12,
         .LiteralOptimizations = true,
         .BranchOptimizations = true,
         .FastMemory = true,
