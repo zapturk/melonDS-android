@@ -36,7 +36,8 @@ android {
         }
         externalNativeBuild {
             cmake {
-                cppFlags("-std=c++17 -Wno-write-strings -O3 -ffast-math -fomit-frame-pointer -funroll-loops")
+                cppFlags("-std=c++17 -Wno-write-strings -O3 -flto=thin -ffast-math -fomit-frame-pointer -funroll-loops")
+                arguments("-DENABLE_LTO_RELEASE=OFF", "-DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld -flto=thin")
             }
         }
         vectorDrawables.useSupportLibrary = true

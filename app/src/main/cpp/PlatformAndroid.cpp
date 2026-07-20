@@ -26,6 +26,7 @@
 #include <semaphore.h>
 #include <pthread.h>
 #include <unistd.h>
+#include <sys/resource.h>
 #include "pcap/pcap.h"
 #include "Platform.h"
 #include "MelonDS.h"
@@ -60,6 +61,7 @@ namespace Platform
 
     void* ThreadEntry(void* data)
     {
+        setpriority(PRIO_PROCESS, 0, -10);
         AndroidThread* thread = (AndroidThread*)data;
         thread->Func();
         return nullptr;
