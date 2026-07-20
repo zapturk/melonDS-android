@@ -1,4 +1,4 @@
-name: melonDS Android PlayStore Release
+name: SliceDS Android PlayStore Release
 
 on:
   # Allows you to run this workflow manually from the Actions tab
@@ -22,7 +22,7 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Build melonDS Android
+      - name: Build SliceDS Android
         env:
           MELONDS_KEYSTORE: ${{ secrets.MELONDS_KEYSTORE }}
           MELONDS_KEYSTORE_PASSWORD: ${{ secrets.MELONDS_KEYSTORE_PASSWORD }}
@@ -45,7 +45,7 @@ jobs:
         uses: r0adkll/upload-google-play@v1.1.3
         with:
           serviceAccountJsonPlainText: ${{ secrets.MELONDS_PLAYSTORE_ACCOUNT_JSON }}
-          packageName: me.magnum.melonds
+          packageName: me.magnum.sliceds
           releaseName: ${{ steps.release_params.outputs.VERSION }}
           releaseFiles: app/build/outputs/apk/playStoreProd/release/app-playStore-prod-release.apk
           track: production

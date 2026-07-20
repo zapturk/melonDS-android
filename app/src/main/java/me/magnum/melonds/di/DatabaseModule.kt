@@ -32,7 +32,7 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context, callbacks: Set<@JvmSuppressWildcards RoomDatabase.Callback>): MelonDatabase {
-        return Room.databaseBuilder(context, MelonDatabase::class.java, "melon-database")
+        return Room.databaseBuilder(context, MelonDatabase::class.java, "slice-database")
             .apply {
                 callbacks.forEach {
                     addCallback(it)
