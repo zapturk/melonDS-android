@@ -8,6 +8,7 @@
 #include <unistd.h>
 #include <cstdlib>
 #include <time.h>
+#include <sys/resource.h>
 #include <MelonDS.h>
 #include <MelonDSAudio.h>
 #include <RomGbaSlotConfig.h>
@@ -597,6 +598,7 @@ double getCurrentMillis() {
 
 void* emulate(void*)
 {
+    setpriority(PRIO_PROCESS, 0, -10);
     double startTick = getCurrentMillis();
     double lastTick = startTick;
     double lastMeasureFpsTick = startTick;
