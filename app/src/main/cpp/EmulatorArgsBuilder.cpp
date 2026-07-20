@@ -1,5 +1,4 @@
 #include <assert.h>
-#include <codecvt>
 #include <optional>
 #include "Args.h"
 #include "Configuration.h"
@@ -15,6 +14,34 @@ using namespace melonDS::Platform;
 
 namespace MelonDSAndroid
 {
+
+static std::u16string utf8_to_utf16(const std::string& str)
+{
+    std::u16string res;
+    res.reserve(str.size());
+    size_t i = 0;
+    while (i < str.size())
+    {
+        uint32_t cp = 0;
+        uint8_t c = str[i++];
+        if (c < 0x80) cp = c;
+        else if ((c & 0xE0) == 0xC0) { cp = (c & 0x1F) << 6; if (i < str.size()) cp |= (str[i++] & 0x3F); }
+        else if ((c & 0xF0) == 0xE0) { cp = (c & 0x0F) << 12; if (i < str.size()) cp |= (str[i++] & 0x3F) << 6; if (i < str.size()) cp |= (str[i++] & 0x3F); }
+        else if ((c & 0xF8) == 0xF0) { cp = (c & 0x07) << 18; if (i < str.size()) cp |= (str[i++] & 0x3F) << 12; if (i < str.size()) cp |= (str[i++] & 0x3F) << 6; if (i < str.size()) cp |= (str[i++] & 0x3F); }
+
+        if (cp <= 0xFFFF)
+        {
+            res.push_back(static_cast<char16_t>(cp));
+        }
+        else
+        {
+            cp -= 0x10000;
+            res.push_back(static_cast<char16_t>(0xD800 + (cp >> 10)));
+            res.push_back(static_cast<char16_t>(0xDC00 + (cp & 0x3FF)));
+        }
+    }
+    return res;
+}
 
 std::unique_ptr<ARM9BIOSImage> loadARM9BIOS(const EmulatorConfiguration& configuration) noexcept
 {
@@ -99,7 +126,7 @@ void customizeFirmware(const EmulatorConfiguration& configuration, Firmware& fir
         auto &currentData = firmware.GetEffectiveUserData();
 
         // setting up username
-        std::u16string username = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}.from_bytes(firmwareConfig.username);
+        std::u16string username = utf8_to_utf16(firmwareConfig.username);
         if (!username.empty())
         { // If the frontend defines a username, take it. If not, leave the existing one.
             size_t usernameLength = std::min((int) username.length(), 10);
@@ -134,7 +161,7 @@ void customizeFirmware(const EmulatorConfiguration& configuration, Firmware& fir
         }
 
         // setup message
-        std::u16string message = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}.from_bytes(firmwareConfig.message);
+        std::u16string message = utf8_to_utf16(firmwareConfig.message);
         if (!message.empty())
         {
             size_t messageLength = std::min((int) message.length(), 26);
@@ -377,7 +404,7 @@ std::optional<DSi_NAND::NANDImage> loadNAND(const EmulatorConfiguration& configu
             //auto converter = wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{};
 
             // setting up username
-            auto username = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}.from_bytes(firmcfg.username);
+            auto username = utf8_to_utf16(firmcfg.username);
             size_t usernameLength = std::min((int) username.length(), 10);
             memset(&settings.Nickname, 0, sizeof(settings.Nickname));
             memcpy(&settings.Nickname, username.data(), usernameLength * sizeof(char16_t));
@@ -393,7 +420,7 @@ std::optional<DSi_NAND::NANDImage> loadNAND(const EmulatorConfiguration& configu
             settings.BirthdayDay = firmcfg.birthdayDay;
 
             // setup message
-            auto message = std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>{}.from_bytes(firmcfg.message);;
+            auto message = utf8_to_utf16(firmcfg.message);
             size_t messageLength = std::min((int) message.length(), 26);
             memset(&settings.Message, 0, sizeof(settings.Message));
             memcpy(&settings.Message, message.data(), messageLength * sizeof(char16_t));

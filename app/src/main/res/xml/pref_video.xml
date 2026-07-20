@@ -28,6 +28,27 @@
             app:iconSpaceReserved="false"
             android:defaultValue="true" />
 
+    <SwitchPreference
+            android:key="bottom_screen_adaptive_frameskip"
+            android:title="@string/bottom_screen_adaptive_frameskip"
+            android:summary="@string/bottom_screen_adaptive_frameskip_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="true" />
+
+    <SwitchPreference
+            android:key="top_screen_3d_adaptive_frameskip"
+            android:title="@string/top_screen_3d_adaptive_frameskip"
+            android:summary="@string/top_screen_3d_adaptive_frameskip_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
+    <SwitchPreference
+            android:key="low_res_font_rendering"
+            android:title="@string/low_res_font_rendering"
+            android:summary="@string/low_res_font_rendering_summary"
+            app:iconSpaceReserved="false"
+            android:defaultValue="false" />
+
     <ListPreference
             android:key="video_filtering"
             android:title="@string/filter"

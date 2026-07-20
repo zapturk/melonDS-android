@@ -377,6 +377,14 @@ u32 MelonInstance::runFrame()
             renderFrame->renderFence = 0;
 
         glFlush();
+
+        // For non-accelerated (software) rendering, glFlush() only ensures commands are sent to the GPU,
+        // not that they're complete. glFinish() blocks until all commands finish, ensuring the texture
+        // data is fully populated before the Java side reads it. Without this, the Java side may read
+        // uninitialized (white) texture data, causing flickering.
+        if (!isRendererAccelerated)
+            glFinish();
+
         frameQueue.pushRenderedFrame(renderFrame);
     }
     else
@@ -649,6 +657,9 @@ void MelonInstance::updateRenderer()
         {
             auto softwareRenderSettings = static_cast<SoftwareRenderSettings&>(*currentConfiguration->renderSettings);
             static_cast<SoftRenderer&>(nds->GPU.GetRenderer3D()).SetThreaded(softwareRenderSettings.threadedRendering, nds->GPU);
+            nds->GPU.BottomScreenAdaptiveFrameskipEnabled.store(softwareRenderSettings.bottomScreenAdaptiveFrameskip, std::memory_order_relaxed);
+            nds->GPU.TopScreen3DAdaptiveFrameskipEnabled.store(softwareRenderSettings.topScreen3DAdaptiveFrameskip, std::memory_order_relaxed);
+            nds->GPU.LowResFontRenderingEnabled.store(softwareRenderSettings.lowResFontRendering, std::memory_order_relaxed);
             break;
         }
         case Renderer::OpenGl:

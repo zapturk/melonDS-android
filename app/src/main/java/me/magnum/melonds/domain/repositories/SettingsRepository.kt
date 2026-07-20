@@ -35,6 +35,9 @@ interface SettingsRepository {
     fun getVideoInternalResolutionScaling(): Flow<Int>
     fun getVideoFiltering(): Flow<VideoFiltering>
     fun isThreadedRenderingEnabled(): Flow<Boolean>
+    fun isBottomScreenAdaptiveFrameskipEnabled(): Flow<Boolean>
+    fun isTopScreen3DAdaptiveFrameskipEnabled(): Flow<Boolean>
+    fun isLowResFontRenderingEnabled(): Flow<Boolean>
     fun getFpsCounterPosition(): FpsCounterPosition
     fun getDSiCameraSource(): DSiCameraSourceType
     fun getDSiCameraStaticImage(): Uri?

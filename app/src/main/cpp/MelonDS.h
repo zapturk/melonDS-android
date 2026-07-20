@@ -28,6 +28,8 @@ namespace MelonDSAndroid {
         FIRMWARE
     } RunMode;
 
+    class MelonInstance;
+    extern std::shared_ptr<MelonInstance> instance;
     extern OpenGLContext *openGlContext;
     extern AndroidFileHandler* fileHandler;
     extern AndroidCameraHandler* cameraHandler;

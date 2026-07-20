@@ -1,6 +1,7 @@
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <jni.h>
+#include <sched.h>
 #include <string>
 #include <sstream>
 #include <stdlib.h>
@@ -45,6 +46,10 @@ bool paused;
 std::atomic_bool isThreadReallyPaused = false;
 int observedFrames = 0;
 float fps = 0;
+float fpsA = 0;
+float fpsB = 0;
+static uint32_t lastScreenAFrameCount = 0;
+static uint32_t lastScreenBFrameCount = 0;
 int targetFps;
 float fastForwardSpeedMultiplier;
 bool limitFps = true;
@@ -308,6 +313,18 @@ JNIEXPORT jfloat JNICALL
 Java_me_magnum_melonds_MelonEmulator_getFPS(JNIEnv* env, jobject thiz)
 {
     return fps;
+}
+
+JNIEXPORT jfloat JNICALL
+Java_me_magnum_melonds_MelonEmulator_getFPSA(JNIEnv* env, jobject thiz)
+{
+    return fpsA;
+}
+
+JNIEXPORT jfloat JNICALL
+Java_me_magnum_melonds_MelonEmulator_getFPSB(JNIEnv* env, jobject thiz)
+{
+    return fpsB;
 }
 
 JNIEXPORT void JNICALL
@@ -609,6 +626,12 @@ double getCurrentMillis() {
 void* emulate(void*)
 {
     setpriority(PRIO_PROCESS, 0, -10);
+
+    // Pin main emulator thread (CPU emulation + Top Screen 2D) to core 0
+    cpu_set_t cpuset;
+    CPU_ZERO(&cpuset);
+    CPU_SET(0, &cpuset);
+    sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
     double startTick = getCurrentMillis();
     double lastTick = startTick;
     double lastMeasureFpsTick = startTick;
@@ -686,7 +709,24 @@ void* emulate(void*)
 
         observedFrames++;
         if (observedFrames >= 30) {
-            fps = (observedFrames * 1000.0) / (lastTick - lastMeasureFpsTick);
+            double elapsedMs = lastTick - lastMeasureFpsTick;
+            fps = (observedFrames * 1000.0) / elapsedMs;
+
+            if (MelonDSAndroid::instance != nullptr && MelonDSAndroid::instance->getNDS() != nullptr) {
+                auto& gpu = MelonDSAndroid::instance->getNDS()->GPU;
+                uint32_t currentA = gpu.ScreenAFrameCount.load(std::memory_order_relaxed);
+                uint32_t currentB = gpu.ScreenBFrameCount.load(std::memory_order_relaxed);
+
+                fpsA = ((currentA - lastScreenAFrameCount) * 1000.0) / elapsedMs;
+                fpsB = ((currentB - lastScreenBFrameCount) * 1000.0) / elapsedMs;
+
+                lastScreenAFrameCount = currentA;
+                lastScreenBFrameCount = currentB;
+            } else {
+                fpsA = fps;
+                fpsB = fps;
+            }
+
             lastMeasureFpsTick = lastTick;
             observedFrames = 0;
         }

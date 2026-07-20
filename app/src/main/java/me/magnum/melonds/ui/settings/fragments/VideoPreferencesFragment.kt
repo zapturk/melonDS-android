@@ -42,6 +42,9 @@ class VideoPreferencesFragment : BasePreferenceFragment(), PreferenceFragmentTit
 
         softwareRendererPreferences.apply {
             add(findPreference("enable_threaded_rendering")!!)
+            add(findPreference("bottom_screen_adaptive_frameskip")!!)
+            add(findPreference("top_screen_3d_adaptive_frameskip")!!)
+            add(findPreference("low_res_font_rendering")!!)
         }
 
         openGlRendererPreferences.apply {

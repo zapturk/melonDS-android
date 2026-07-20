@@ -145,6 +145,9 @@ std::unique_ptr<MelonDSAndroid::RenderSettings> MelonDSAndroidConfiguration::bui
     jclass renderSettingsClass = env->GetObjectClass(renderSettings);
     jmethodID getResolutionScalingMethod = env->GetMethodID(renderSettingsClass, "getResolutionScaling", "()I");
     jboolean threadedRendering = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "threadedRendering", "Z"));
+    jboolean bottomScreenAdaptiveFrameskip = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "bottomScreenAdaptiveFrameskip", "Z"));
+    jboolean topScreen3DAdaptiveFrameskip = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "topScreen3DAdaptiveFrameskip", "Z"));
+    jboolean lowResFontRendering = env->GetBooleanField(renderSettings, env->GetFieldID(renderSettingsClass, "lowResFontRendering", "Z"));
     jint internalResolutionScaling = env->CallIntMethod(renderSettings, getResolutionScalingMethod);
 
     std::unique_ptr<MelonDSAndroid::RenderSettings> settings;
@@ -170,7 +173,10 @@ std::unique_ptr<MelonDSAndroid::RenderSettings> MelonDSAndroidConfiguration::bui
     {
         settings = std::make_unique<MelonDSAndroid::SoftwareRenderSettings>(
             MelonDSAndroid::SoftwareRenderSettings {
-                .threadedRendering = (bool) threadedRendering
+                .threadedRendering = (bool) threadedRendering,
+                .bottomScreenAdaptiveFrameskip = (bool) bottomScreenAdaptiveFrameskip,
+                .topScreen3DAdaptiveFrameskip = (bool) topScreen3DAdaptiveFrameskip,
+                .lowResFontRendering = (bool) lowResFontRendering,
             }
         );
     }

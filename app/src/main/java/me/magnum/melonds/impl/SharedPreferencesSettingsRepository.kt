@@ -94,14 +94,31 @@ class SharedPreferencesSettingsRepository(
         setDefaultThemeIfRequired()
         setDefaultMacAddressIfRequired()
 
-        renderConfigurationFlow = combine(
-            getVideoRenderer(),
-            getVideoFiltering(),
-            isThreadedRenderingEnabled(),
-            getVideoInternalResolutionScaling(),
-        ) { renderer, filtering, threadedRenderingEnabled, resolutionScaling ->
-            RendererConfiguration(renderer, filtering, threadedRenderingEnabled, resolutionScaling)
-        }.conflate().shareIn(preferencesCoroutineScope, SharingStarted.Lazily, replay = 1)
+        val baseRendererFlow = combine(
+            combine(
+                getVideoRenderer(),
+                getVideoFiltering(),
+                isThreadedRenderingEnabled(),
+                isBottomScreenAdaptiveFrameskipEnabled(),
+            ) { r, f, tr, b -> listOf(r, f, tr, b) },
+            combine(
+                isTopScreen3DAdaptiveFrameskipEnabled(),
+                isLowResFontRenderingEnabled(),
+                getVideoInternalResolutionScaling(),
+            ) { top, lowResFont, scale -> listOf(top, lowResFont, scale) }
+        ) { first, second ->
+            RendererConfiguration(
+                renderer = first[0] as VideoRenderer,
+                videoFiltering = first[1] as VideoFiltering,
+                threadedRendering = first[2] as Boolean,
+                bottomScreenAdaptiveFrameskip = first[3] as Boolean,
+                topScreen3DAdaptiveFrameskip = second[0] as Boolean,
+                lowResFontRendering = second[1] as Boolean,
+                internalResolutionScaling = second[2] as Int
+            )
+        }
+
+        renderConfigurationFlow = baseRendererFlow.conflate().shareIn(preferencesCoroutineScope, SharingStarted.Lazily, replay = 1)
     }
 
     private fun setDefaultThemeIfRequired() {
@@ -302,6 +319,24 @@ class SharedPreferencesSettingsRepository(
     override fun isThreadedRenderingEnabled(): Flow<Boolean> {
         return getOrCreatePreferenceSharedFlow("enable_threaded_rendering") {
             preferences.getBoolean("enable_threaded_rendering", true)
+        }
+    }
+
+    override fun isBottomScreenAdaptiveFrameskipEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("bottom_screen_adaptive_frameskip") {
+            preferences.getBoolean("bottom_screen_adaptive_frameskip", true)
+        }
+    }
+
+    override fun isTopScreen3DAdaptiveFrameskipEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("top_screen_3d_adaptive_frameskip") {
+            preferences.getBoolean("top_screen_3d_adaptive_frameskip", false)
+        }
+    }
+
+    override fun isLowResFontRenderingEnabled(): Flow<Boolean> {
+        return getOrCreatePreferenceSharedFlow("low_res_font_rendering") {
+            preferences.getBoolean("low_res_font_rendering", false)
         }
     }
 

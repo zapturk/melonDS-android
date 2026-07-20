@@ -221,6 +221,12 @@
     <string name="threaded_rendering">Threaded rendering</string>
     <string name="fps_counter_position">FPS counter position</string>
     <string name="threaded_rendering_summary">Improves performance on 3D games when enabled but may cause graphical glitches.</string>
+    <string name="bottom_screen_adaptive_frameskip">Bottom screen adaptive frameskip</string>
+    <string name="bottom_screen_adaptive_frameskip_summary">Drops alternate frames on the bottom screen to improve performance.</string>
+    <string name="top_screen_3d_adaptive_frameskip">Selective 3D top screen frameskip</string>
+    <string name="top_screen_3d_adaptive_frameskip_summary">Skips 3D software rasterization on alternating frames while keeping 2D HUDs and UI smooth at 60 FPS.</string>
+    <string name="low_res_font_rendering">Low-resolution in-game font rendering</string>
+    <string name="low_res_font_rendering_summary">Renders 2D background text, fonts, and UI at a lower resolution to reduce CPU rendering load.</string>
     <string name="category_video">Video</string>
     <string name="category_video_summary">Filter, threaded rendering, FPS counter</string>
     <string name="filter">Filter</string>

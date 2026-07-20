@@ -451,12 +451,8 @@ class EmulatorActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.currentFps.collectLatest {
-                    if (it == null) {
-                        binding.textFps.text = null
-                    } else {
-                        binding.textFps.text = getString(R.string.info_fps, it)
-                    }
+                viewModel.currentFpsString.collectLatest {
+                    binding.textFps.text = it
                 }
             }
         }

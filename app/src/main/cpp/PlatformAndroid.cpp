@@ -62,6 +62,13 @@ namespace Platform
     void* ThreadEntry(void* data)
     {
         setpriority(PRIO_PROCESS, 0, -10);
+
+        // Pin generic worker threads (audio, etc.) to core 3
+        cpu_set_t cpuset;
+        CPU_ZERO(&cpuset);
+        CPU_SET(3, &cpuset);
+        sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
+
         AndroidThread* thread = (AndroidThread*)data;
         thread->Func();
         return nullptr;

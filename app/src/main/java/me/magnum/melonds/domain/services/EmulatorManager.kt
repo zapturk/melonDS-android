@@ -28,6 +28,8 @@ interface EmulatorManager {
     suspend fun getRewindWindow(): RewindWindow
 
     fun getFps(): Float
+    fun getFpsA(): Float
+    fun getFpsB(): Float
 
     suspend fun pauseEmulator()
 

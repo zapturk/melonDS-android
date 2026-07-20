@@ -161,6 +161,14 @@ class AndroidEmulatorManager(
         return MelonEmulator.getFPS()
     }
 
+    override fun getFpsA(): Float {
+        return MelonEmulator.getFPSA()
+    }
+
+    override fun getFpsB(): Float {
+        return MelonEmulator.getFPSB()
+    }
+
     override suspend fun pauseEmulator() {
         MelonEmulator.pauseEmulation()
     }

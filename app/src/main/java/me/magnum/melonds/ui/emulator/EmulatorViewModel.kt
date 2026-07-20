@@ -147,6 +147,9 @@ class EmulatorViewModel @Inject constructor(
     private val _currentFps = MutableStateFlow<Int?>(null)
     val currentFps = _currentFps.asStateFlow()
 
+    private val _currentFpsString = MutableStateFlow<String?>(null)
+    val currentFpsString = _currentFpsString.asStateFlow()
+
     private val _toastEvent = EventSharedFlow<ToastEvent>()
     val toastEvent = _toastEvent.asSharedFlow()
 
@@ -985,7 +988,11 @@ class EmulatorViewModel @Inject constructor(
         sessionCoroutineScope.launch {
             while (isActive) {
                 delay(1.seconds)
-                _currentFps.value = emulatorManager.getFps().roundToInt()
+                val totalFps = emulatorManager.getFps().roundToInt()
+                val topFps = emulatorManager.getFpsA().roundToInt()
+                val botFps = emulatorManager.getFpsB().roundToInt()
+                _currentFps.value = totalFps
+                _currentFpsString.value = "T: $topFps | B: $botFps"
             }
         }
     }

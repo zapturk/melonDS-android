@@ -86,6 +86,8 @@ object MelonEmulator {
     external fun presentFrame(deadlineNs: Long, frameRenderCallback: FrameRenderCallback)
 
 	external fun getFPS(): Float
+	external fun getFPSA(): Float
+	external fun getFPSB(): Float
 
 	external fun pauseEmulation()
 

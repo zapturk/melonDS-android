@@ -14,6 +14,9 @@ struct RenderSettings
 struct SoftwareRenderSettings : public RenderSettings
 {
     bool threadedRendering;
+    bool bottomScreenAdaptiveFrameskip;
+    bool topScreen3DAdaptiveFrameskip;
+    bool lowResFontRendering;
 };
 
 struct OpenGlRenderSettings : public RenderSettings
