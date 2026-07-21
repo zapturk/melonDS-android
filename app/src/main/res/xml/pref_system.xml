@@ -22,6 +22,15 @@
             app:iconSpaceReserved="false"
             android:defaultValue="true" />
 
+    <ListPreference
+            android:key="cpu_sync_cycles"
+            android:title="@string/cpu_sync_cycles"
+            android:summary="@string/cpu_sync_cycles_summary"
+            app:iconSpaceReserved="false"
+            android:entries="@array/cpu_sync_cycles_entries"
+            android:entryValues="@array/cpu_sync_cycles_values"
+            android:defaultValue="64" />
+
     <Preference
             android:key="backup_internal_layout"
             android:title="@string/backup_internal_layout"

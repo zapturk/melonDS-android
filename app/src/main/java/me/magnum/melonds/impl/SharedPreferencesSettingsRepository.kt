@@ -93,6 +93,7 @@ class SharedPreferencesSettingsRepository(
         preferences.registerOnSharedPreferenceChangeListener(this)
         setDefaultThemeIfRequired()
         setDefaultMacAddressIfRequired()
+        migrateCpuSyncCyclesIfRequired()
 
         val baseRendererFlow = combine(
             combine(
@@ -142,6 +143,21 @@ class SharedPreferencesSettingsRepository(
         }
     }
 
+    private fun migrateCpuSyncCyclesIfRequired() {
+        try {
+            preferences.getString("cpu_sync_cycles", null)
+        } catch (e: ClassCastException) {
+            val intVal = try {
+                preferences.getInt("cpu_sync_cycles", 64)
+            } catch (e2: Exception) {
+                64
+            }
+            preferences.edit {
+                putString("cpu_sync_cycles", intVal.toString())
+            }
+        }
+    }
+
     override suspend fun getEmulatorConfiguration(): EmulatorConfiguration {
         val consoleType = getDefaultConsoleType()
         val useCustomBios = useCustomBios()
@@ -175,6 +191,7 @@ class SharedPreferencesSettingsRepository(
             rewindPeriodSeconds = getRewindPeriod(),
             rewindWindowSeconds = getRewindWindow(),
             useJit = isJitEnabled(),
+            cpuSyncCycles = getCpuSyncCycles(),
             consoleType = consoleType,
             soundEnabled = isSoundEnabled(),
             audioInterpolation = getAudioInterpolation(),
@@ -293,6 +310,19 @@ class SharedPreferencesSettingsRepository(
     override fun isJitEnabled(): Boolean {
         val defaultJitEnabled = Build.SUPPORTED_64_BIT_ABIS.isNotEmpty()
         return preferences.getBoolean("enable_jit", defaultJitEnabled)
+    }
+
+    override fun getCpuSyncCycles(): Int {
+        return try {
+            val strVal = preferences.getString("cpu_sync_cycles", "64") ?: "64"
+            strVal.toIntOrNull() ?: 64
+        } catch (e: ClassCastException) {
+            try {
+                preferences.getInt("cpu_sync_cycles", 64)
+            } catch (e2: Exception) {
+                64
+            }
+        }
     }
 
     override fun getVideoRenderer(): Flow<VideoRenderer> {

@@ -30,6 +30,7 @@ interface SettingsRepository {
     fun getDsiBiosDirectory(): Uri?
     fun showBootScreen(): Boolean
     fun isJitEnabled(): Boolean
+    fun getCpuSyncCycles(): Int
 
     fun getVideoRenderer(): Flow<VideoRenderer>
     fun getVideoInternalResolutionScaling(): Flow<Int>

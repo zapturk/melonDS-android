@@ -77,6 +77,7 @@ typedef struct
     float fastForwardSpeedMultiplier;
     bool showBootScreen;
     bool useJit;
+    int cpuSyncCycles;
     int consoleType;
     AudioSettings audioSettings;
     int rewindEnabled;

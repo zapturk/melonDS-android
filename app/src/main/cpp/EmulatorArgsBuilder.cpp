@@ -490,6 +490,7 @@ std::optional<std::unique_ptr<NDSArgs>> BuildArgsFromConfiguration(const Emulato
         .Interpolation = static_cast<AudioInterpolation>(configuration.audioSettings.audioInterpolation),
         .OutputSampleRate = 48000.0,
         .GDB = std::nullopt,
+        .CpuSyncCycles = configuration.cpuSyncCycles,
     };
     std::unique_ptr<NDSArgs> ndsArgs = std::unique_ptr<NDSArgs>(_ndsArgs);
 

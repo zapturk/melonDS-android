@@ -114,4 +114,22 @@
         <item>rom_dir</item>
         <item>internal_dir</item>
     </string-array>
+
+    <string-array name="cpu_sync_cycles_entries">
+        <item>1 Cycle (Strict/Accurate)</item>
+        <item>16 Cycles (Balanced)</item>
+        <item>32 Cycles (Fast)</item>
+        <item>64 Cycles (Faster - Default)</item>
+        <item>128 Cycles (Aggressive)</item>
+        <item>256 Cycles (Max Speed)</item>
+    </string-array>
+
+    <string-array name="cpu_sync_cycles_values">
+        <item>1</item>
+        <item>16</item>
+        <item>32</item>
+        <item>64</item>
+        <item>128</item>
+        <item>256</item>
+    </string-array>
 </resources>
