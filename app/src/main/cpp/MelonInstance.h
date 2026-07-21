@@ -94,6 +94,7 @@ private:
     Renderer currentRenderer;
     bool isRenderConfigurationDirty;
     int frame;
+    u32* softwareCompositedBuffer;
 };
 
 }

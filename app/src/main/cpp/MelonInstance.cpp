@@ -42,6 +42,7 @@ MelonInstance::MelonInstance(int instanceId, std::shared_ptr<EmulatorConfigurati
     isRenderConfigurationDirty = true;
     inputMask = 0xFFF;
     frame = 0;
+    softwareCompositedBuffer = nullptr;
 
     net->RegisterInstance(instanceId);
 
@@ -84,6 +85,11 @@ MelonInstance::~MelonInstance()
 {
     frameQueue.clear();
     net->UnregisterInstance(instanceId);
+    if (softwareCompositedBuffer)
+    {
+        free(softwareCompositedBuffer);
+        softwareCompositedBuffer = nullptr;
+    }
     delete nds;
 }
 
@@ -357,9 +363,21 @@ u32 MelonInstance::runFrame()
         int frontbuf = nds->GPU.FrontBuffer;
         if (nds->GPU.Framebuffer[frontbuf][0] && nds->GPU.Framebuffer[frontbuf][1])
         {
+            if (!softwareCompositedBuffer)
+            {
+                softwareCompositedBuffer = (u32*)malloc(256 * 386 * sizeof(u32));
+                // Set the spacing lines (lines 192 and 193) to black
+                memset(softwareCompositedBuffer + 256 * 192, 0, 256 * 2 * sizeof(u32));
+            }
+
+            // Copy top screen (256x192)
+            memcpy(softwareCompositedBuffer, nds->GPU.Framebuffer[frontbuf][0].get(), 256 * 192 * sizeof(u32));
+
+            // Copy bottom screen (256x192)
+            memcpy(softwareCompositedBuffer + 256 * 194, nds->GPU.Framebuffer[frontbuf][1].get(), 256 * 192 * sizeof(u32));
+
             glBindTexture(GL_TEXTURE_2D, renderFrame->frameTexture);
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, nds->GPU.Framebuffer[frontbuf][0].get());
-            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 192 + 2, 256, 192, GL_RGBA, GL_UNSIGNED_BYTE, nds->GPU.Framebuffer[frontbuf][1].get());
+            glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 256, 386, GL_RGBA, GL_UNSIGNED_BYTE, softwareCompositedBuffer);
             glBindTexture(GL_TEXTURE_2D, 0);
         }
     }
